@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0
+- **Price axis starts at**, a new option on every tile: the graph's price axis starts at zero, as before, or at the
+  lowest price shown less a tenth of the span, so the differences stand out when every price is high. The card
+  follows the tile it opens from. ([#4](https://github.com/Heronimonimo/tessera-electricity-price/issues/4))
+
 ## 0.13.1
 - Nothing changes on the screen. The picture on the Plugins page shows 0.13.0: the price per hour, the cheapest hours
   marked on the graph and the colours.
