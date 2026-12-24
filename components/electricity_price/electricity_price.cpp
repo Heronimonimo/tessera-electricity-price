@@ -630,6 +630,8 @@ class Chart {
     ahead_ = ahead;
     start_ = start;
   }
+  // Whether the price axis starts at the lowest price shown, less a tenth of the span, in place of at zero.
+  void set_fit(bool fit) { fit_ = fit; }
   // The prices of the colours, when the tile sets them.
   void set_levels(const Levels &levels) { levels_ = levels; }
   // How many of the cheapest hours to come it marks (0: none), and whether in one row.
@@ -684,7 +686,8 @@ class Chart {
     const int group = n > bars_n_ ? (n + bars_n_ - 1) / bars_n_ : 1;
     const int bars = n ? (n + group - 1) / group : 0;
     float *v = value_.data();
-    float lo = 0, hi = 0, mn = INFINITY, mx = -INFINITY;
+    // From zero, or with the axis fitted to the prices: from the lowest price (or feed-in price) shown.
+    float lo = fit_ ? INFINITY : 0, hi = fit_ ? -INFINITY : 0, mn = INFINITY, mx = -INFINITY;
     for (int b = 0; b < bars; b++) {
       float sum = 0;
       int seen = 0;
@@ -706,8 +709,8 @@ class Chart {
         }
         base_[b] = known ? feed / known : 0;
       }
-      lo = std::min({lo, v[b], base_[b]});
-      hi = std::max({hi, v[b], base_[b]});
+      lo = std::min(lo, p.has_feed ? std::min(v[b], base_[b]) : v[b]);
+      hi = std::max(hi, p.has_feed ? std::max(v[b], base_[b]) : v[b]);
       mn = std::min(mn, v[b]);
       mx = std::max(mx, v[b]);
     }
@@ -725,6 +728,13 @@ class Chart {
     // The lines across: a round step (1, 2 or 5 times a power of ten) that gives a few of them, from below the
     // lowest bar to above the highest.
     const float least = cents_ ? 1.0f : 0.01f;
+    if (fit_) {
+      // A tenth of the span below the lowest price, so the cheapest bar still has some height; not below zero when
+      // every price is above it.
+      if (!std::isfinite(lo) || !std::isfinite(hi)) lo = hi = 0;
+      const float pad = hi > lo ? (hi - lo) / 10 : least;
+      lo = lo >= 0 ? std::max(0.0f, lo - pad) : lo - pad;
+    }
     const int want = std::clamp(ah_ / (label_h_ * 2), 2, 5);
     const float raw = std::max(hi - lo, least) / want;
     const float mag = std::pow(10.0f, std::floor(std::log10(raw)));
@@ -915,7 +925,9 @@ class Chart {
                                 ui::tone_color(Tone::ALERT, theme::TRACK)};
     for (int i = 0; i < bars && !(line_ && !fill_); i++) {
       if (std::isnan(v[i])) continue;
-      const int high = y_of(std::max(v[i], base_[i])), low = y_of(std::min(v[i], base_[i]));
+      // With the axis fitted to the prices, zero can lie under the plot: a bar then stands on the plot's floor.
+      const int high = std::max(ay_, y_of(std::max(v[i], base_[i])));
+      const int low = std::min(ay_ + ah_, y_of(std::min(v[i], base_[i])));
       const int len = std::max(2, low - high);
       const bool guess = first_ + i * group_ >= sc.known;
       const lv_opa_t opa = line_ ? (i < sc.now_bar ? LV_OPA_50 : guess ? LV_OPA_10 : LV_OPA_20)
@@ -965,7 +977,7 @@ class Chart {
   lv_obj_t *plot_{}, *price_[MAX_TICKS]{}, *time_[MAX_TIMES]{};
   Scene scene_{};
   uint32_t digest_ = 0;
-  bool line_ = false, fill_ = true;
+  bool line_ = false, fill_ = true, fit_ = false;
   Grid grid_style_ = Grid::NONE;
   bool cents_ = false;
   int x_ = 0, ax_ = 0, ay_ = 0, aw_ = 1, ah_ = 1, label_w_ = 0, label_h_ = 0, time_y_ = 0, mark_y_ = 0, mark_h_ = 0;
@@ -985,6 +997,7 @@ class Chart {
 struct Shared : tessera::InPsram {
   bool cents = false;
   bool line = false, fill = true;  // the graph: a stepped line in place of bars, with a fill under it
+  bool fit = false;                // its price axis starts at the lowest price in place of at zero
   Grid grid = Grid::NONE;
   int decimals = 3;
   Tariff tariff;
@@ -1021,6 +1034,7 @@ class PriceTile : public tessera::Tile {
     line_ = strcmp(c.options["graph"] | "bars", "line") == 0;
     fill_ = c.options["fill"] | true;
     grid_ = grid_of(c.options["grid"] | "none");
+    fit_ = strcmp(c.options["y_axis"] | "zero", "low") == 0;
     head_ = ui::line_height(Font::HEADLINE);
     const int gap = ui::px(6);
     const int axis = ui::line_height(Font::BODY) + ui::px(ui::large() ? 8 : 4);
@@ -1034,6 +1048,7 @@ class PriceTile : public tessera::Tile {
     if (chart_on_) {
       chart_.create(c.parent, 0, head_ + gap, width_, height_ - head_ - gap, TILE_BARS, 12, cents_, line_, fill_, grid_);
       chart_.set_window(tariff_.ahead, tariff_.start);
+      chart_.set_fit(fit_);
       chart_.set_levels(tariff_.levels);
       chart_.set_cheap(tariff_.cheap, tariff_.cheap_block);
       return;
@@ -1150,6 +1165,7 @@ class PriceTile : public tessera::Tile {
     shared_->line = line_;
     shared_->fill = fill_;
     shared_->grid = grid_;
+    shared_->fit = fit_;
     shared_->prices = prices_;
     tessera::open_card(plugin_->plugin_id(), "prices", entity_, tile_);
   }
@@ -1242,7 +1258,7 @@ class PriceTile : public tessera::Tile {
   Prices prices_;
   Chart chart_;
   Tariff tariff_;
-  bool cents_ = false, chart_on_ = false, line_ = false, fill_ = true;
+  bool cents_ = false, chart_on_ = false, line_ = false, fill_ = true, fit_ = false;
   Grid grid_ = Grid::NONE;
   int decimals_ = 3, width_ = 0, height_ = 0, head_ = 0, tile_ = -1;
   int cells_n_ = 0, cells_h_ = 0, cell_gap_ = 1;
@@ -1312,6 +1328,7 @@ class PriceCard : public tessera::Card {
     chart_.create(c.parent, edge, plot_y, width_ - 2 * edge, y + card_h - ui::px(big ? 10 : 6) - plot_y, CHART_SLOTS, MAX_TIMES,
                   cents_, shared_->line, shared_->fill, shared_->grid);
     chart_.set_window(tariff_.ahead, tariff_.start);
+    chart_.set_fit(shared_->fit);
     chart_.set_levels(tariff_.levels);
     chart_.set_cheap(tariff_.cheap, tariff_.cheap_block);
     cheap_ = ui::label(c.parent, Font::BODY, theme::INK);

@@ -4,7 +4,7 @@
 # Assistant. The price now
 # of a tile can also stand in the top bar.
 id: electricity_price
-version: 0.13.1
+version: 0.14.0
 api: "0.26"
 icon: flash
 maintainer: Heronimonimo
@@ -65,6 +65,14 @@ tiles:
           - { value: none, label: grid_none }
           - { value: solid, label: grid_solid }
           - { value: dotted, label: grid_dotted }
+      - id: y_axis
+        kind: choice
+        default: zero
+        label: y_axis
+        hint: y_axis_hint
+        choices:
+          - { value: zero, label: y_axis_zero }
+          - { value: low, label: y_axis_low }
       - { id: ahead, kind: toggle, default: false, label: ahead, hint: ahead_hint }
       - { id: start, kind: number, optional: true, min: 0, max: 23, step: 1, label: start, hint: start_hint }
       - id: resolution
@@ -130,6 +138,14 @@ tiles:
           - { value: none, label: grid_none }
           - { value: solid, label: grid_solid }
           - { value: dotted, label: grid_dotted }
+      - id: y_axis
+        kind: choice
+        default: zero
+        label: y_axis
+        hint: y_axis_hint
+        choices:
+          - { value: zero, label: y_axis_zero }
+          - { value: low, label: y_axis_low }
       - { id: ahead, kind: toggle, default: false, label: ahead, hint: ahead_hint }
       - { id: start, kind: number, optional: true, min: 0, max: 23, step: 1, label: start, hint: start_hint }
       - id: resolution
@@ -195,6 +211,14 @@ tiles:
           - { value: none, label: grid_none }
           - { value: solid, label: grid_solid }
           - { value: dotted, label: grid_dotted }
+      - id: y_axis
+        kind: choice
+        default: zero
+        label: y_axis
+        hint: y_axis_hint
+        choices:
+          - { value: zero, label: y_axis_zero }
+          - { value: low, label: y_axis_low }
       - { id: ahead, kind: toggle, default: false, label: ahead, hint: ahead_hint }
       - { id: start, kind: number, optional: true, min: 0, max: 23, step: 1, label: start, hint: start_hint }
       - id: resolution
@@ -262,6 +286,14 @@ tiles:
           - { value: none, label: grid_none }
           - { value: solid, label: grid_solid }
           - { value: dotted, label: grid_dotted }
+      - id: y_axis
+        kind: choice
+        default: zero
+        label: y_axis
+        hint: y_axis_hint
+        choices:
+          - { value: zero, label: y_axis_zero }
+          - { value: low, label: y_axis_low }
       - { id: ahead, kind: toggle, default: false, label: ahead, hint: ahead_hint }
       - { id: start, kind: number, optional: true, min: 0, max: 23, step: 1, label: start, hint: start_hint }
       - id: resolution
@@ -331,6 +363,14 @@ tiles:
           - { value: none, label: grid_none }
           - { value: solid, label: grid_solid }
           - { value: dotted, label: grid_dotted }
+      - id: y_axis
+        kind: choice
+        default: zero
+        label: y_axis
+        hint: y_axis_hint
+        choices:
+          - { value: zero, label: y_axis_zero }
+          - { value: low, label: y_axis_low }
       - { id: ahead, kind: toggle, default: false, label: ahead, hint: ahead_hint }
       - { id: start, kind: number, optional: true, min: 0, max: 23, step: 1, label: start, hint: start_hint }
       - id: resolution

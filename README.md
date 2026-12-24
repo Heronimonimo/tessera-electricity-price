@@ -46,6 +46,11 @@ the same colours as the bars, with a dot for now. With a feed-in price it is a t
 price. **Fill under the line** adds a faint fill down to zero, or to the feed-in price. The card shows the graph of
 the tile you open it from. **Grid lines** draws solid or dotted lines across the graph at its price labels.
 
+**Price axis starts at** chooses where the graph's price axis begins: at **Zero**, as before, or at **The lowest
+price** shown, less a tenth of the span between the lowest and highest. When every price is high, the differences
+over the day then fill the graph instead of a thin band at its top. The axis does not go below zero while every price
+is above it.
+
 **Next 24 hours only** shows the 24 hours from now instead of today and tomorrow, and takes the meter's range and the
 card's average, lowest and highest from those hours. Until tomorrow's prices are in (in the afternoon), they end at
 midnight.

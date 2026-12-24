@@ -1,8 +1,9 @@
 # What tools/preview.py shows: a Nord Pool sensor with quarters of today and tomorrow, a Dutch tariff and a feed-in
 # price, as a stepped line of the next 24 hours and as bars; an ENTSO-e sensor with the hours of today and a fixed
 # feed-in price that is at times above the delivery price, as a stepped line without fill; and an EPEX Spot sensor with
-# yesterday, today and tomorrow in one list; and an Energi Data Service sensor in kr/kWh with Carnot's forecast after
-# the known prices (from Andware's Elpris). Each example also gets a page of its own at full size.
+# yesterday, today and tomorrow in one list, also with the price axis from the lowest price; and an Energi Data Service
+# sensor in kr/kWh with Carnot's forecast after the known prices (from Andware's Elpris). Each example also gets a page
+# of its own at full size.
 tiles:
   - tile: nordpool
     name: Next 24 h
@@ -24,6 +25,11 @@ tiles:
     entity: sensor.epex_spot_data_total_price
     options: { unit: cents, fixed: 1 }
     sizes: [1x1, 2x2, 4x2]
+  - tile: epex
+    name: EPEX from low
+    entity: sensor.epex_spot_data_total_price
+    options: { unit: cents, fixed: 1, y_axis: low, grid: dotted }
+    sizes: [2x2, 4x2]
   - tile: energidataservice
     name: Elpris
     entity: sensor.energidatamedafgifter
