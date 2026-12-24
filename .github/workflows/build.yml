@@ -1,8 +1,9 @@
 # A whole firmware with the plugin, as the Tessera app builds it: Tessera's screen package at its newest release (or the
-# ref given), the ESPHome of that release's app (its Dockerfile), and this plugin beside it. Two screens: the CYD, an
-# ESP32 with 4 MB of flash and no PSRAM, where flash and memory are tightest, and the Guition 10.1-inch V3, an ESP32-P4
-# with PSRAM. Every Monday as well, so a Tessera release that breaks the plugin shows within a week. The preview bench
-# builds for a computer; only this build shows that the plugin compiles and fits for the chips themselves.
+# ref given), the ESPHome of that release's app (its Dockerfile), and this plugin beside it. Three screens: the CYD, an
+# ESP32 with 4 MB of flash and no PSRAM, where flash and memory are tightest, the Guition 4-inch, an ESP32-S3 with PSRAM,
+# and the Guition 10.1-inch V3, an ESP32-P4 with PSRAM. Every Monday as well, so a Tessera release that breaks the plugin
+# shows within a week. The preview bench builds for a computer; only this build shows that the plugin compiles and fits
+# for the chips themselves.
 name: build
 
 on:
@@ -26,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        board: [cyd, jc8012p4a1v3]
+        board: [cyd, guition, jc8012p4a1v3]
     name: firmware (${{ matrix.board }})
     steps:
       - uses: actions/checkout@v4
